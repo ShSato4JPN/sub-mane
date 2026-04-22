@@ -10,11 +10,11 @@ config();
 // 本番ランタイムは lib/prisma.ts で PrismaPg アダプタ経由で pooler に接続する。
 export default defineConfig({
   schema: "prisma/schema.prisma",
-  datasource: {
-    // マイグレーションはダイレクト接続（pgbouncer 不可）
-    url: env("DIRECT_URL"),
-  },
-  migrations: {
-    path: "prisma/migrations",
-  },
+  // DIRECT_URL は migrate/studio 時のみ必要。prisma generate では不要のため省略可能にする。
+  ...(process.env.DIRECT_URL
+    ? {
+        datasource: { url: env("DIRECT_URL") },
+        migrations: { path: "prisma/migrations" },
+      }
+    : {}),
 });
