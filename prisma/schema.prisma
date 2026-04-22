@@ -1,0 +1,60 @@
+// Prisma schema for sub-mane (Subscription Manager)
+// Database: Supabase Postgres
+// See: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum BillingCycle {
+  monthly
+  yearly
+}
+
+// 認証ユーザーに紐づくアプリ側プロファイル。
+// id は auth.users(id) を参照する想定だが、Prisma からは auth スキーマを直接扱えないため
+// アプリ側では UUID を受け取って扱う（外部キー制約は SQL 側で別途張る）。
+model Profile {
+  id        String         @id @db.Uuid
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  subscriptions    Subscription[]
+  monthlySnapshots MonthlySnapshot[]
+
+  @@map("profiles")
+}
+
+model Subscription {
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String       @map("user_id") @db.Uuid
+  name         String
+  amount       Int          // JPY 円単位
+  billingCycle BillingCycle @map("billing_cycle")
+  tags         String[]     @default([])
+  note         String?
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("subscriptions")
+}
+
+// 月次スナップショット。週次バッチで upsert する。
+// 1 ユーザー × 1 月につき 1 レコード（year_month は 'YYYY-MM' 形式）。
+model MonthlySnapshot {
+  userId      String   @map("user_id") @db.Uuid
+  yearMonth   String   @map("year_month") // 'YYYY-MM'
+  totalAmount Int      @map("total_amount") // JPY 円単位
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, yearMonth])
+  @@map("monthly_snapshots")
+}
