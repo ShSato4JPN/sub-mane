@@ -16,8 +16,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { CategoryPieChart } from "@/components/charts/category-pie-chart";
-import { MonthlyLineChart } from "@/components/charts/monthly-line-chart";
+import { CategoryPieChart } from "@/components/charts/chart-loader";
+import { MonthlyLineChart } from "@/components/charts/chart-loader";
 import { getSubscriptions } from "@/lib/actions/subscriptions";
 import { getRecentMonthlyTotals } from "@/lib/actions/snapshots";
 import { formatJPY, monthlyEquivalent } from "@/lib/calc";

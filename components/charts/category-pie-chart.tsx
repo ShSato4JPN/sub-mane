@@ -29,7 +29,7 @@ const PALETTE = [
   "oklch(0.72 0.12 60)",
 ];
 
-export function CategoryPieChart({ data }: CategoryPieChartProps) {
+export default function CategoryPieChart({ data }: CategoryPieChartProps) {
   if (data.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">

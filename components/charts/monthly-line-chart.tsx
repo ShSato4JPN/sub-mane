@@ -20,7 +20,7 @@ const config = {
   },
 } satisfies ChartConfig;
 
-export function MonthlyLineChart({ data }: MonthlyLineChartProps) {
+export default function MonthlyLineChart({ data }: MonthlyLineChartProps) {
   return (
     <ChartContainer config={config} className="h-56 w-full">
       <LineChart
